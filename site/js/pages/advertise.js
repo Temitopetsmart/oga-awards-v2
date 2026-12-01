@@ -310,12 +310,13 @@ async function orderPage(box) {
   } catch {
     opt = null;
   }
+
   const lookupForm = html`<div class="oga-card mt-4">
-    <h2 class="h5">Already ordered? Check on your ad</h2>
-    <form id="lookupForm" class="row g-2 align-items-end" novalidate>
-      <div class="col-md-5">
-        <label class="form-label" for="lkRef">Reference</label
-        ><input
+    <h2 class="h5 mb-3">Already ordered? Check on your ad</h2>
+    <form id="lookupForm" class="d-grid gap-3" novalidate>
+      <div>
+        <label class="form-label" for="lkRef">Reference</label>
+        <input
           class="form-control"
           id="lkRef"
           name="ref"
@@ -323,21 +324,23 @@ async function orderPage(box) {
           autocomplete="off"
         />
       </div>
-      <div class="col-md-5">
-        <label class="form-label" for="lkEmail">Email used for the order</label
-        ><input
+      <div>
+        <label class="form-label" for="lkEmail">Email used for the order</label>
+        <input
           class="form-control"
           id="lkEmail"
           name="email"
           type="email"
+          placeholder="Enter your order email"
           autocomplete="email"
         />
       </div>
-      <div class="col-md-2">
-        <button class="btn btn-ghost w-100" type="submit">Find</button>
-      </div>
+      <button class="btn btn-gold w-100" type="submit">
+        <i class="fa-solid fa-magnifying-glass me-2"></i>Find my ad
+      </button>
     </form>
   </div>`;
+
   if (!opt) {
     mount(
       box,

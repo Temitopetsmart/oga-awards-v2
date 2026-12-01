@@ -489,31 +489,54 @@ final class CommitteeApi
                     $uname = self::unitName($unit);
                     if ($uname === '') { self::fail('Choose a committee unit.'); }
                     $visible = (int) (bool) ($in['visible'] ?? true);
+                    $photo = $a['photo_path'] ?? null;
 
                     $q = $db->prepare('SELECT id, active FROM people WHERE email = ?');
                     $q->execute([$email]);
                     $person = $q->fetch();
+
                     if ($person && !(int) $person['active']) {
                         self::fail('This person is inactive in Team & Access. Activate them before appointment.');
                     }
+
                     if ($person) {
                         $pid = (int) $person['id'];
+
+                        if ($photo) {
+                            $db->prepare('UPDATE people SET photo_path = ? WHERE id = ?')
+                                ->execute([$photo, $pid]);
+                        }
                     } else {
-                        $db->prepare('INSERT INTO people (name, email, active) VALUES (?, ?, 1)')->execute([$name, $email]);
+                        $db->prepare(
+                            'INSERT INTO people (name, email, active, photo_path) VALUES (?, ?, 1, ?)'
+                        )->execute([$name, $email, $photo]);
+
                         $pid = (int) $db->lastInsertId();
                         PublicId::assign($db, 'person', $pid);
                     }
+
                     // Position, unit and visibility only. Roles and permissions are never touched.
                     $q = $db->prepare('SELECT id FROM edition_assignments WHERE person_id = ? AND edition_id = ?');
                     $q->execute([$pid, $edId]);
+
                     if ($aid = $q->fetchColumn()) {
-                        $db->prepare('UPDATE edition_assignments SET position = ?, unit_id = ?, visible = ? WHERE id = ?')->execute([$position, $unit, $visible, $aid]);
+                        $db->prepare(
+                            'UPDATE edition_assignments SET position = ?, unit_id = ?, visible = ? WHERE id = ?'
+                        )->execute([$position, $unit, $visible, $aid]);
                     } else {
-                        $db->prepare('INSERT INTO edition_assignments (person_id, edition_id, position, unit_id, visible) VALUES (?, ?, ?, ?, ?)')->execute([$pid, $edId, $position, $unit, $visible]);
+                        $db->prepare(
+                            'INSERT INTO edition_assignments (person_id, edition_id, position, unit_id, visible) VALUES (?, ?, ?, ?, ?)'
+                        )->execute([$pid, $edId, $position, $unit, $visible]);
                     }
+
                     $set = ['decision = ?', 'appointed_person_id = ?', 'appointed_at = NOW()'];
                     $params = ['appointed', $pid];
-                    $mail = ['committee_appointed', ['applicantName' => $name, 'position' => $position, 'unitName' => $uname, 'message' => 'Congratulations. You have been appointed to the committee.']];
+                    $mail = ['committee_appointed', [
+                        'applicantName' => $name,
+                        'position' => $position,
+                        'unitName' => $uname,
+                        'message' => 'Congratulations. You have been appointed to the committee.'
+                    ]];
                     $historyNote = "Appointed as $position";
                     break;
 

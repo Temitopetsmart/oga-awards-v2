@@ -878,7 +878,17 @@
 
 .oga-spot--home .oga-spot__card {
   display: block;
-  height: 27rem;
+  height: 36rem;
+}
+
+.oga-spot--home .oga-spot__photo img {
+  object-fit: contain;
+}
+
+@media (max-width: 575.98px) {
+  .oga-spot--home .oga-spot__card {
+    height: 34rem;
+  }
 }
 
 .oga-spot--home .oga-spot__photo {
