@@ -17,6 +17,7 @@ final class OgaProfiles
                 p.excerpt,
                 p.featured,
                 p.sort_order,
+                p.updated_at,
                 e.name AS edition_name,
                 e.edition_label,
                 e.year
@@ -40,6 +41,7 @@ final class OgaProfiles
                 'editionName' => $row['edition_name'],
                 'editionLabel' => $row['edition_label'],
                 'year' => $row['year'] === null ? null : (int) $row['year'],
+                'updatedAt' => $row['updated_at'],
             ],
             $stmt->fetchAll()
         );
@@ -57,7 +59,10 @@ final class OgaProfiles
                 p.excerpt,
                 p.biography,
                 p.message,
+                p.meta_title,
+                p.meta_description,
                 p.featured,
+                p.updated_at,
                 e.name AS edition_name,
                 e.edition_label,
                 e.year
@@ -86,10 +91,13 @@ final class OgaProfiles
             'excerpt' => $row['excerpt'],
             'biography' => $row['biography'],
             'message' => $row['message'],
+            'metaTitle' => $row['meta_title'],
+            'metaDescription' => $row['meta_description'],
             'featured' => (bool) $row['featured'],
             'editionName' => $row['edition_name'],
             'editionLabel' => $row['edition_label'],
             'year' => $row['year'] === null ? null : (int) $row['year'],
+            'updatedAt' => $row['updated_at'],
         ];
     }
 }
