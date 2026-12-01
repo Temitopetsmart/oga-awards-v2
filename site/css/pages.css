@@ -765,3 +765,218 @@
     text-align: left;
   }
 }
+
+/* ==========================================================================
+   People of OGA
+   ========================================================================== */
+
+.oga-people-section {
+  padding-block: 4.5rem;
+  background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      rgba(212, 175, 55, 0.08),
+      transparent 55%
+    ),
+    var(--oga-bg);
+}
+
+.oga-people-heading {
+  max-width: 42rem;
+  margin: 0 auto 2.75rem;
+  text-align: center;
+}
+
+.oga-people-heading h2 {
+  margin: 0.5rem 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.oga-people-heading p {
+  color: var(--oga-text-muted);
+}
+
+.oga-person-profile-card {
+  height: 100%;
+  overflow: hidden;
+}
+
+.oga-person-profile-card__photo {
+  display: block;
+  aspect-ratio: 4 / 4.5;
+  overflow: hidden;
+  background: var(--oga-ink-800);
+}
+
+.oga-person-profile-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.35s ease;
+}
+
+.oga-person-profile-card:hover .oga-person-profile-card__photo img {
+  transform: scale(1.04);
+}
+
+.oga-person-profile-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.2rem;
+}
+
+.oga-person-profile-card__body h3 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.oga-person-profile-card__title {
+  margin: 0;
+  color: var(--oga-gold-400);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.oga-person-profile-card__excerpt {
+  margin: 0.75rem 0;
+  color: var(--oga-text-muted);
+  font-size: 0.88rem;
+}
+
+.oga-person-profile-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  color: var(--oga-gold-400);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.oga-person-profile-card__link:hover {
+  color: var(--oga-gold-300);
+}
+
+.oga-public-person {
+  overflow: hidden;
+  border: 1px solid var(--oga-border);
+  border-radius: var(--oga-radius-lg);
+  background: var(--oga-surface);
+}
+
+.oga-public-person__header {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), transparent 65%);
+}
+
+.oga-public-person__portrait {
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--oga-border-strong);
+  border-radius: var(--oga-radius-lg);
+  background: var(--oga-ink-800);
+}
+
+.oga-public-person__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.oga-public-person__identity h2 {
+  margin: 0.65rem 0;
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+}
+
+.oga-public-person__title {
+  color: var(--oga-gold-400);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.oga-public-person__edition {
+  color: var(--oga-text-muted);
+  font-size: 0.9rem;
+}
+
+.oga-public-person__content {
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.oga-public-person__excerpt {
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--oga-border);
+  color: var(--oga-gold-200);
+  font-size: 1.15rem;
+  line-height: 1.8;
+}
+
+.oga-public-person__content .oga-profile-block {
+  margin-bottom: 2.5rem;
+}
+
+.oga-public-person__content .oga-profile-block h2,
+.oga-public-person__message h2 {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.5rem;
+}
+
+.oga-public-person__content .oga-profile-block p,
+.oga-public-person__message p {
+  color: var(--oga-text-muted);
+  line-height: 1.9;
+}
+
+.oga-public-person__message {
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  border-left: 3px solid var(--oga-gold-500);
+  border-radius: 0 var(--oga-radius) var(--oga-radius) 0;
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.oga-public-person__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--oga-border);
+}
+
+@media (max-width: 767.98px) {
+  .oga-public-person__header {
+    grid-template-columns: 1fr;
+  }
+
+  .oga-public-person__portrait {
+    max-width: 18rem;
+    margin-inline: auto;
+  }
+
+  .oga-public-person__identity {
+    text-align: center;
+  }
+
+  .oga-public-person__actions {
+    flex-direction: column-reverse;
+  }
+
+  .oga-public-person__actions .btn {
+    width: 100%;
+  }
+}

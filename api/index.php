@@ -8,6 +8,7 @@ use App\Catalog;
 use App\Database;
 use App\Response;
 use App\SettingsApi;
+use App\OgaProfiles;
 
 // Compress the answer when the browser accepts it. (If Apache compresses too, it sees ours and leaves it alone.)
 if (extension_loaded('zlib') && !ini_get('zlib.output_compression') && str_contains((string) ($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip')) {
@@ -132,6 +133,27 @@ if (str_starts_with($path, '/admin/')) {
     App\AdminApi::handle($method, $path);
 }
 
+// ---- People of OGA: public profiles ----
+if ($method === 'GET' && $path === '/people') {
+    $json = Cache::remember('public_people', 300, function (): string {
+        return json_encode(
+            OgaProfiles::publicList(),
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+    });
+
+    Response::cachedJson($json, 300);
+}
+
+if ($method === 'GET' && preg_match('#^/people/([a-z0-9-]+)$#', $path, $m)) {
+    $profile = OgaProfiles::findPublic($m[1]);
+
+    if ($profile === null) {
+        Response::error('Profile not found.', 404);
+    }
+
+    Response::json($profile);
+}
 
 // ---- Public read-only data (same names and shapes as the V2 /data/*.json files) ----
 $public = [

@@ -62,7 +62,7 @@ export function countdownPanel(countdown) {
     <p class="oga-panel__label">${countdown.label}</p>
     <oga-countdown
       target="${countdown.at}"
-      label="${countdown.label}"
+      label="${countdown.label}" 
     ></oga-countdown>
     <p class="oga-panel__note">
       ${formatDate(countdown.at, { dateStyle: "full", timeStyle: "short" })}

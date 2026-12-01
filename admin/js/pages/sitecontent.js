@@ -7,6 +7,11 @@ import {
   savePage,
   resetPage,
   uploadGalleryImage,
+  listOgaProfiles,
+  createOgaProfile,
+  updateOgaProfile,
+  deleteOgaProfile,
+  uploadOgaProfilePhoto,
 } from "../services/sitecontent.api.js";
 
 export const title = "Site content";
@@ -317,6 +322,12 @@ export default async function sitecontent({ edition, can }) {
                 </button>
               </li>`,
           )}
+
+          <li class="nav-item">
+            <button class="nav-link" type="button" data-tab="people">
+              People of OGA
+            </button>
+          </li>
         </ul>
       </div>
       <div class="card-body" id="contentEditor"></div>
@@ -328,6 +339,441 @@ export async function init(root, { edition, can }) {
   const editable = can("content.edit");
   let name = "faqs";
   let state = null;
+
+  let profiles = [];
+  let editingProfile = null;
+
+  const drawPeople = async () => {
+    holder.innerHTML = `<div class="text-secondary small py-3">Loading profiles...</div>`;
+
+    try {
+      profiles = await listOgaProfiles(edition.id);
+    } catch (err) {
+      holder.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+      return;
+    }
+
+    const rows = profiles.length
+      ? profiles.map(
+          (p) => html`
+            <tr>
+              <td style="width:64px">
+                ${p.photo_path
+                  ? html`<img
+                      src="${mediaUrl(p.photo_path)}"
+                      alt=""
+                      class="rounded"
+                      style="width:48px;height:56px;object-fit:cover"
+                    />`
+                  : html`<div
+                      class="rounded bg-body-secondary d-flex align-items-center justify-content-center"
+                      style="width:48px;height:56px"
+                    >
+                      <i class="fa-solid fa-user text-secondary"></i>
+                    </div>`}
+              </td>
+              <td>
+                <div class="fw-semibold">${p.full_name}</div>
+                <div class="small text-secondary">${p.title}</div>
+                <div class="small text-secondary">/people/${p.slug}</div>
+              </td>
+              <td>${p.category}</td>
+              <td>
+                <span class="oga-status oga-status--info">${p.status}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                ${editable
+                  ? html`<button
+                        class="btn btn-ghost btn-sm"
+                        type="button"
+                        data-edit-profile="${p.id}"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        class="btn btn-ghost btn-sm text-danger"
+                        type="button"
+                        data-delete-profile="${p.id}"
+                      >
+                        Delete
+                      </button>`
+                  : ""}
+              </td>
+            </tr>
+          `,
+        )
+      : html`<tr>
+          <td colspan="5" class="text-center text-secondary py-4">
+            No profiles have been added for this edition yet.
+          </td>
+        </tr>`;
+
+    holder.innerHTML = toHTML(html`
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+      >
+        <div>
+          <h3 class="h5 mb-1">People of OGA</h3>
+          <p class="small text-secondary mb-0">
+            Manage official representatives, their biographies and messages.
+          </p>
+        </div>
+        ${editable
+          ? html`<button class="btn btn-gold btn-sm" id="addOgaProfile">
+              <i class="fa-solid fa-plus me-1"></i>Add profile
+            </button>`
+          : ""}
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Person</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      </div>
+
+      <div id="ogaProfileForm"></div>
+    `);
+
+    holder.querySelector("#addOgaProfile")?.addEventListener("click", () => {
+      editingProfile = null;
+      drawProfileForm();
+    });
+
+    holder.querySelectorAll("[data-edit-profile]").forEach((button) => {
+      button.addEventListener("click", () => {
+        editingProfile = profiles.find(
+          (p) => Number(p.id) === Number(button.dataset.editProfile),
+        );
+        drawProfileForm();
+      });
+    });
+
+    holder.querySelectorAll("[data-delete-profile]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const id = Number(button.dataset.deleteProfile);
+        const profile = profiles.find((p) => Number(p.id) === id);
+
+        if (!profile) return;
+
+        const confirmed = await notify.confirm({
+          title: "Delete this profile?",
+          text: `${profile.full_name}'s profile and its photo will be deleted.`,
+          confirmText: "Delete",
+          danger: true,
+        });
+
+        if (!confirmed) return;
+
+        try {
+          await deleteOgaProfile(edition.id, id);
+          notify.toast("success", "Profile deleted.");
+          await drawPeople();
+        } catch (err) {
+          await notify.warning("Could not delete profile", err.message);
+        }
+      });
+    });
+  };
+
+  const drawProfileForm = () => {
+    const formHolder = holder.querySelector("#ogaProfileForm");
+    if (!formHolder) return;
+
+    const p = editingProfile ?? {
+      id: null,
+      slug: "",
+      full_name: "",
+      title: "",
+      category: "Representative",
+      excerpt: "",
+      biography: "",
+      message: "",
+      meta_title: "",
+      meta_description: "",
+      featured: 0,
+      sort_order: 0,
+      status: "draft",
+      photo_path: null,
+    };
+
+    formHolder.innerHTML = toHTML(html`
+      <div class="card border mt-4">
+        <div class="card-header">
+          <h3 class="h6 mb-0">
+            ${p.id ? "Edit profile" : "Add a new profile"}
+          </h3>
+        </div>
+
+        <div class="card-body">
+          <form id="ogaProfileFormFields">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full name *</label>
+                <input
+                  class="form-control"
+                  name="full_name"
+                  value="${p.full_name ?? ""}"
+                  maxlength="150"
+                  required
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Official title *</label>
+                <input
+                  class="form-control"
+                  name="title"
+                  value="${p.title ?? ""}"
+                  maxlength="120"
+                  required
+                  placeholder="OGA Chairman"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">URL slug *</label>
+                <input
+                  class="form-control"
+                  name="slug"
+                  value="${p.slug ?? ""}"
+                  maxlength="120"
+                  required
+                  placeholder="oga-chairman"
+                />
+                <div class="form-text">Example: oga-chairman</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Category</label>
+                <input
+                  class="form-control"
+                  name="category"
+                  value="${p.category ?? "Representative"}"
+                  maxlength="60"
+                  placeholder="Leadership / Royalty / Representative"
+                />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Short introduction</label>
+                <textarea
+                  class="form-control"
+                  name="excerpt"
+                  rows="2"
+                  maxlength="500"
+                >
+${p.excerpt ?? ""}</textarea
+                >
+                <div class="form-text">
+                  This can be used on the About page profile card.
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Biography</label>
+                <textarea
+                  class="form-control"
+                  name="biography"
+                  rows="5"
+                  maxlength="12000"
+                >
+${p.biography ?? ""}</textarea
+                >
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Official message / speech</label>
+                <textarea
+                  class="form-control"
+                  name="message"
+                  rows="5"
+                  maxlength="12000"
+                >
+${p.message ?? ""}</textarea
+                >
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">SEO title</label>
+                <input
+                  class="form-control"
+                  name="meta_title"
+                  value="${p.meta_title ?? ""}"
+                  maxlength="180"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">SEO description</label>
+                <textarea
+                  class="form-control"
+                  name="meta_description"
+                  rows="2"
+                  maxlength="300"
+                >
+${p.meta_description ?? ""}</textarea
+                >
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Display order</label>
+                <input
+                  class="form-control"
+                  type="number"
+                  name="sort_order"
+                  value="${p.sort_order ?? 0}"
+                />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Publication status</label>
+                <select class="form-select" name="status">
+                  <option
+                    value="draft"
+                    ${p.status === "draft" ? "selected" : ""}
+                  >
+                    Draft
+                  </option>
+                  <option
+                    value="published"
+                    ${p.status === "published" ? "selected" : ""}
+                  >
+                    Published
+                  </option>
+                  <option
+                    value="hidden"
+                    ${p.status === "hidden" ? "selected" : ""}
+                  >
+                    Hidden
+                  </option>
+                </select>
+              </div>
+
+              <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="featured"
+                    id="ogaProfileFeatured"
+                    ${Number(p.featured) === 1 ? "checked" : ""}
+                  />
+                  <label class="form-check-label" for="ogaProfileFeatured">
+                    Featured profile
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Profile photograph</label>
+                ${p.photo_path
+                  ? html`<div class="mb-2">
+                      <img
+                        src="${mediaUrl(p.photo_path)}"
+                        alt=""
+                        class="rounded"
+                        style="width:110px;height:130px;object-fit:cover"
+                      />
+                    </div>`
+                  : html`<p class="small text-secondary">
+                      No photo uploaded yet.
+                    </p>`}
+                <input
+                  class="form-control"
+                  type="file"
+                  id="ogaProfilePhoto"
+                  accept="image/jpeg,image/png,image/webp"
+                />
+                <div class="form-text">JPG, PNG or WebP. Maximum 5 MB.</div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button class="btn btn-gold btn-sm" type="submit">
+                Save profile
+              </button>
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                id="cancelOgaProfile"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `);
+
+    formHolder
+      .querySelector("#cancelOgaProfile")
+      ?.addEventListener("click", () => {
+        editingProfile = null;
+        formHolder.innerHTML = "";
+      });
+
+    formHolder
+      .querySelector("#ogaProfileFormFields")
+      ?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const data = new FormData(form);
+
+        const body = {
+          slug: data.get("slug"),
+          full_name: data.get("full_name"),
+          title: data.get("title"),
+          category: data.get("category"),
+          excerpt: data.get("excerpt"),
+          biography: data.get("biography"),
+          message: data.get("message"),
+          meta_title: data.get("meta_title"),
+          meta_description: data.get("meta_description"),
+          sort_order: Number(data.get("sort_order") || 0),
+          status: data.get("status"),
+          featured: form.querySelector('[name="featured"]').checked,
+        };
+
+        const submit = form.querySelector('[type="submit"]');
+        submit.disabled = true;
+
+        try {
+          let id = p.id;
+
+          if (id) {
+            await updateOgaProfile(edition.id, id, body);
+          } else {
+            const result = await createOgaProfile(edition.id, body);
+            id = result.id;
+          }
+
+          const photo = form.querySelector("#ogaProfilePhoto").files?.[0];
+
+          if (photo) {
+            await uploadOgaProfilePhoto(edition.id, id, photo);
+          }
+
+          notify.toast("success", "Profile saved.");
+          editingProfile = null;
+          await drawPeople();
+        } catch (err) {
+          submit.disabled = false;
+          await notify.warning("Could not save profile", err.message);
+        }
+      });
+  };
 
   const wire = () => {
     holder
@@ -416,10 +862,17 @@ export async function init(root, { edition, can }) {
 
   const load = async (next) => {
     name = next;
-    state = EDITORS[name].fresh(await readPage(edition.id, name));
+
     root
       .querySelectorAll("[data-tab]")
       .forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+
+    if (name === "people") {
+      await drawPeople();
+      return;
+    }
+
+    state = EDITORS[name].fresh(await readPage(edition.id, name));
     draw();
   };
 

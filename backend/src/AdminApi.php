@@ -410,6 +410,24 @@ final class AdminApi
             FraudApi::removeBlock((int) $m[1]);
         }
 
+        // ---- People of OGA profiles ----
+        if ($method === 'GET' && $path === '/admin/oga-profiles') {
+            OgaProfilesApi::list();
+        }
+
+        if ($method === 'POST' && $path === '/admin/oga-profiles') {
+            OgaProfilesApi::create();
+        }
+
+        if (preg_match('#^/admin/oga-profiles/(\d+)/photo$#', $path, $m)) {
+            $method === 'POST' && OgaProfilesApi::uploadPhoto((int) $m[1]);
+        }
+
+        if (preg_match('#^/admin/oga-profiles/(\d+)$#', $path, $m)) {
+            $method === 'PATCH' && OgaProfilesApi::update((int) $m[1]);
+            $method === 'DELETE' && OgaProfilesApi::delete((int) $m[1]);
+        }
+
         // ---- Content manager ----
         if ($method === 'GET' && $path === '/admin/content') {
             SiteContent::index();

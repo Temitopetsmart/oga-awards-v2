@@ -27,3 +27,38 @@ export async function uploadGalleryImage(edition, file) {
   );
   return r.path ?? r;
 }
+
+/* People of OGA profile management */
+
+export const listOgaProfiles = async (edition) =>
+  (await adminApi(`/admin/oga-profiles${q(edition)}`)).profiles;
+
+export const createOgaProfile = (edition, body) =>
+  adminApi("/admin/oga-profiles", {
+    method: "POST",
+    body: { edition, ...body },
+  });
+
+export const updateOgaProfile = (edition, id, body) =>
+  adminApi(`/admin/oga-profiles/${id}`, {
+    method: "PATCH",
+    body: { edition, ...body },
+  });
+
+export const deleteOgaProfile = (edition, id) =>
+  adminApi(`/admin/oga-profiles/${id}`, {
+    method: "DELETE",
+    body: { edition },
+  });
+
+export async function uploadOgaProfilePhoto(edition, id, file) {
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("That photo is too large. Maximum size is 5 MB.");
+  }
+
+  const form = new FormData();
+  form.append("edition", edition);
+  form.append("photo", file);
+
+  return adminUpload(`/admin/oga-profiles/${id}/photo`, form);
+}
