@@ -144,9 +144,9 @@ $template = str_replace(
     '<title>' . $eTitle . '</title>',
     $template
 );
-$template = preg_replace(
+$template = preg_replace_callback(
     '/<meta\\s+name="description"\\s+content="[^"]*"\\s*\\/?\\s*>/i',
-    '<meta name="description" content="' . $eDescription . '">',
+    static fn (): string => '<meta name="description" content="' . $eDescription . '">',
     $template,
     1
 ) ?? $template;
@@ -178,7 +178,7 @@ if (!$profile) {
         . ($biography !== '' ? '<section class="oga-profile-block"><span class="oga-eyebrow">About</span><h2>Get to Know ' . ogaProfileEscape(strtok($name, ' ') ?: $name) . '</h2>' . $biography . '</section>' : '')
         . ($message !== '' ? '<section class="oga-public-person__message"><span class="oga-eyebrow">Official Message</span><h2>A Message from ' . ogaProfileEscape(strtok($name, ' ') ?: $name) . '</h2>' . $message . '</section>' : '')
         . '<div class="oga-public-person__actions"><a href="' . ogaProfileEscape($root . 'about') . '" class="btn btn-ghost"><i class="fa-solid fa-arrow-left me-2"></i>Back to About</a>'
-        . '<a href="' . $eCanonical . '" class="btn btn-gold" rel="nofollow">Share Profile Link</a>'
+        . '<button class="btn btn-gold" id="sharePersonBtn" type="button"><i class="fa-solid fa-share-nodes me-2"></i>Share Profile</button>'
         . '</div></div></article></div></section>';
 }
 
