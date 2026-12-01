@@ -46,7 +46,7 @@ export default async function person(ctx) {
     });
   }
 
-  currentProfileTitle = `${profile.name} | ${profile.title} — OGA Awards`;
+  currentProfileTitle = profile.metaTitle || `${profile.name} | ${profile.title} — OGA Awards`;
 
   const photo = profile.photo
     ? ROOT + profile.photo
