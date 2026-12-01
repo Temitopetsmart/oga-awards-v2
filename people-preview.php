@@ -144,6 +144,12 @@ $template = str_replace(
     '<title>' . $eTitle . '</title>',
     $template
 );
+$template = preg_replace(
+    '/<meta\\s+name="description"\\s+content="[^"]*"\\s*\\/?\\s*>/i',
+    '<meta name="description" content="' . $eDescription . '">',
+    $template,
+    1
+) ?? $template;
 $template = str_replace('</head>', $metadata . "\n</head>", $template);
 
 if (!$profile) {
