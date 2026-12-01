@@ -140,6 +140,11 @@ if ($personJsonLd !== null) {
 }
 
 $template = str_replace(
+    '<base href="../../" />',
+    '<base href="' . ogaProfileEscape($root) . '" />',
+    $template
+);
+$template = str_replace(
     '<title>People of OGA | OGA Awards</title>',
     '<title>' . $eTitle . '</title>',
     $template
