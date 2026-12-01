@@ -42,8 +42,11 @@ RewriteRule ^ %1 [R=301,L]
 # Serve nominee profiles through PHP for social sharing previews
 RewriteRule ^nominee$ nominee-preview.php [END,QSA]
 
-# Serve individual People of OGA profiles
-RewriteRule ^people/[a-z0-9-]+$ people.html [END]
+# Generate the sitemap with current published People of OGA profiles
+RewriteRule ^sitemap\.xml$ sitemap.php [END]
+
+# Render individual People of OGA profiles with server-side SEO metadata
+RewriteRule ^people/([a-z0-9-]+)$ people-preview.php [END,QSA]
 
 # (d) /vote -> vote.html (served internally; the address bar keeps the clean address)
 
