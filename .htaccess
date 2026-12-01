@@ -46,7 +46,7 @@ RewriteRule ^nominee$ nominee-preview.php [END,QSA]
 RewriteRule ^sitemap\.xml$ sitemap.php [END]
 
 # Render individual People of OGA profiles with server-side SEO metadata
-RewriteRule ^people/([a-z0-9-]+)$ people-preview.php [END,QSA]
+RewriteRule ^people/([a-z0-9-]+)$ people-preview.php?slug=$1 [END,QSA]
 
 # (d) /vote -> vote.html (served internally; the address bar keeps the clean address)
 
