@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/backend/src/bootstrap.php';
 
-use AppEnv;
-use AppOgaProfiles;
+use App\Env;
+use App\OgaProfiles;
 
 function ogaProfileEscape(string $value): string
 {
