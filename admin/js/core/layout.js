@@ -192,6 +192,15 @@ export function renderShell(root, access, editions, current, { canPreview }) {
               ><em>OGA</em> Admin</span
             ></a
           >
+          <button
+            class="sidebar-close-mobile"
+            type="button"
+            data-lte-toggle="sidebar"
+            aria-label="Close sidebar"
+            title="Close menu"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
         <div class="sidebar-wrapper">
           <nav class="mt-2" aria-label="Main navigation">
