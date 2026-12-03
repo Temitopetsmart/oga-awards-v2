@@ -718,3 +718,36 @@ a.oga-stat:hover {
 .oga-edcard__stats strong {
   color: var(--oga-ink-50);
 }
+
+/* Mobile sidebar close control */
+.sidebar-close-mobile {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar .sidebar-brand {
+    position: relative;
+    padding-right: 3.5rem;
+  }
+
+  .sidebar-close-mobile {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--oga-gold-300);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--oga-border);
+    border-radius: 0.5rem;
+    transform: translateY(-50%);
+  }
+
+  .sidebar-close-mobile:hover {
+    color: var(--oga-ink-950);
+    background: var(--oga-gold-400);
+  }
+}
